@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANPR Fleet Intelligence Platform — Project Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080B12; --bg-2:#0B0F1A; --surface:#111725; --surface-2:#161E30;
+  --surface-3:#1E293F; --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.15);
+  --text:#EBF1FB; --text-2:#AEB9CC; --text-3:#7C8AA1;
+  --primary:#38BDF8; --primary-2:#22D3EE; --primary-ink:#04141D;
+  --amber:#FBBF24; --rose:#FB7185; --green:#34D399;
+  --glow:0 0 0 1px rgba(56,189,248,.35), 0 8px 40px -8px rgba(56,189,248,.45);
+  --radius:16px; --radius-sm:11px; --maxw:1160px;
+  --sans:'Inter',system-ui,sans-serif; --display:'Space Grotesk',sans-serif; --mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--sans);
+  line-height:1.6; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+  background:
+    radial-gradient(900px 500px at 78% -8%, rgba(56,189,248,.14), transparent 60%),
+    radial-gradient(700px 500px at 8% 12%, rgba(34,211,238,.09), transparent 55%),
+    linear-gradient(180deg,var(--bg-2),var(--bg));
+}
+body::after{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:48px 48px; mask-image:radial-gradient(circle at 50% 0,#000,transparent 75%);
+}
+a{color:inherit;text-decoration:none}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+section{padding:92px 0;position:relative}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.12;letter-spacing:-.02em;font-weight:600}
+
+/* progress + nav */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:120;
+  background:linear-gradient(90deg,var(--primary),var(--primary-2));box-shadow:0 0 12px var(--primary)}
+header{position:sticky;top:0;z-index:100;backdrop-filter:blur(14px);
+  background:rgba(8,11,18,.72);border-bottom:1px solid var(--border)}
+nav{display:flex;align-items:center;gap:14px;height:66px}
+.brand{display:flex;align-items:center;gap:11px;font-family:var(--display);font-weight:700;letter-spacing:-.02em;font-size:16px}
+.brand .mk{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--primary),var(--primary-2));box-shadow:var(--glow)}
+.brand .mk svg{width:17px;height:17px}
+.navlinks{display:flex;gap:4px;margin-left:auto}
+.navlinks a{padding:8px 13px;border-radius:9px;font-size:13.5px;color:var(--text-2);font-weight:500;transition:.18s}
+.navlinks a:hover{color:var(--text);background:var(--surface-2)}
+.navlinks a.active{color:var(--primary)}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;
+  padding:11px 18px;border-radius:11px;cursor:pointer;border:1px solid transparent;transition:.2s;min-height:44px}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:var(--primary-ink);box-shadow:0 6px 22px -6px rgba(56,189,248,.6)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px -8px rgba(56,189,248,.7)}
+.btn-ghost{border-color:var(--border-strong);color:var(--text);background:rgba(255,255,255,.02)}
+.btn-ghost:hover{background:var(--surface-2);border-color:var(--primary)}
+.navcta{margin-left:6px}
+.menutoggle{display:none;margin-left:auto;background:var(--surface-2);border:1px solid var(--border);color:var(--text);width:44px;height:44px;border-radius:10px;cursor:pointer}
+
+/* hero */
+.hero{padding-top:70px;padding-bottom:70px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--primary);padding:7px 13px;border-radius:100px;
+  border:1px solid rgba(56,189,248,.28);background:rgba(56,189,248,.07)}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--primary);box-shadow:0 0 10px var(--primary);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-size:clamp(2.3rem,5.4vw,4rem);margin:22px 0 0;font-weight:700}
+.hero h1 .g{background:linear-gradient(120deg,var(--primary),var(--primary-2) 60%,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--text-2);font-size:clamp(1rem,1.5vw,1.18rem);max-width:640px;margin-top:20px}
+.hero-cta{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}
+.statrow{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.stat{flex:1;min-width:120px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px 18px}
+.stat .v{font-family:var(--display);font-size:1.6rem;font-weight:700;color:var(--text)}
+.stat .v small{font-size:.9rem;color:var(--primary)}
+.stat .l{font-size:12px;color:var(--text-3);letter-spacing:.04em;margin-top:3px;text-transform:uppercase}
+
+/* scanner visual */
+.scanner{position:relative;border:1px solid var(--border-strong);border-radius:20px;padding:26px;
+  background:linear-gradient(180deg,var(--surface),var(--bg-2));overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.scanner .cam{font-family:var(--mono);font-size:11px;color:var(--text-3);display:flex;justify-content:space-between;letter-spacing:.08em}
+.scanner .rec{color:var(--rose);display:flex;align-items:center;gap:6px}
+.scanner .rec::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rose);animation:pulse 1.4s infinite}
+.plate{margin:20px auto;width:230px;background:#F4F6EF;border-radius:12px;border:3px solid #11151d;
+  padding:12px 8px;text-align:center;position:relative;box-shadow:0 10px 30px -10px rgba(0,0,0,.7)}
+.plate .top{font-family:var(--mono);font-size:9px;color:#2a5db0;font-weight:700;letter-spacing:.16em}
+.plate .num{font-family:var(--mono);font-weight:700;font-size:2.05rem;color:#11151d;letter-spacing:.08em;line-height:1.1}
+.reticle{position:absolute;inset:-3px;border:2px solid var(--primary);border-radius:12px;
+  box-shadow:0 0 24px rgba(56,189,248,.5);pointer-events:none}
+.reticle span{position:absolute;width:14px;height:14px;border:2px solid var(--primary)}
+.reticle .tl{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.reticle .tr{top:-2px;right:-2px;border-left:0;border-bottom:0}
+.reticle .bl{bottom:-2px;left:-2px;border-right:0;border-top:0}
+.reticle .br{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.scanline{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--primary),transparent);
+  box-shadow:0 0 14px var(--primary);top:0;animation:scan 3s ease-in-out infinite}
+@keyframes scan{0%{top:6%}50%{top:94%}100%{top:6%}}
+.readout{font-family:var(--mono);font-size:11px;color:var(--text-2);display:grid;gap:5px;margin-top:8px}
+.readout .row{display:flex;justify-content:space-between;border-top:1px dashed var(--border);padding-top:5px}
+.readout .ok{color:var(--green)}
+.flagline{margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--amber);
+  background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);border-radius:8px;padding:8px 10px}
+
+/* generic section head */
+.shead{max-width:680px;margin-bottom:44px}
+.shead .kick{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--primary)}
+.shead h2{font-size:clamp(1.7rem,3.4vw,2.5rem);margin-top:12px}
+.shead p{color:var(--text-2);margin-top:14px;font-size:1.03rem}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.fstep{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:16px 14px;cursor:pointer;transition:.2s;position:relative;text-align:left}
+.fstep:hover{border-color:var(--border-strong);transform:translateY(-3px)}
+.fstep.on{border-color:var(--primary);background:var(--surface-2);box-shadow:var(--glow)}
+.fstep .n{font-family:var(--mono);font-size:12px;color:var(--primary);font-weight:700}
+.fstep .t{font-family:var(--display);font-weight:600;font-size:14.5px;margin-top:8px;letter-spacing:-.01em}
+.fstep svg{width:22px;height:22px;color:var(--primary);margin-bottom:2px}
+.flow-detail{margin-top:16px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius);
+  padding:22px 24px;display:flex;gap:18px;align-items:flex-start}
+.flow-detail .badge{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--primary),var(--primary-2));color:var(--primary-ink);font-family:var(--display);font-weight:700}
+.flow-detail h4{font-size:1.15rem}
+.flow-detail p{color:var(--text-2);margin-top:6px}
+
+/* role tabs */
+.tabbar{display:inline-flex;gap:6px;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:28px;flex-wrap:wrap}
+.tabbar button{background:transparent;border:0;color:var(--text-2);font-family:var(--sans);font-weight:600;font-size:14px;
+  padding:11px 18px;border-radius:10px;cursor:pointer;transition:.2s;min-height:44px;display:flex;align-items:center;gap:9px}
+.tabbar button svg{width:17px;height:17px}
+.tabbar button.on{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:var(--primary-ink)}
+.tabpane{display:none;animation:fade .35s ease}
+.tabpane.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.fcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;transition:.2s}
+.fcard:hover{border-color:var(--border-strong);transform:translateY(-3px)}
+.fcard .ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;margin-bottom:14px;
+  background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.22)}
+.fcard .ic svg{width:21px;height:21px;color:var(--primary)}
+.fcard h4{font-size:1.05rem}
+.fcard p{color:var(--text-2);font-size:.92rem;margin-top:8px}
+
+/* milestones */
+.msplit{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+.steplist{display:flex;flex-direction:column;gap:8px}
+.mstep{display:flex;align-items:center;gap:14px;text-align:left;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:13px 15px;cursor:pointer;transition:.2s;width:100%;color:inherit;font-family:inherit}
+.mstep:hover{border-color:var(--border-strong)}
+.mstep.on{border-color:var(--primary);background:var(--surface-2);box-shadow:var(--glow)}
+.mstep .idx{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:var(--mono);
+  font-weight:700;font-size:14px;background:var(--surface-3);color:var(--text-2);transition:.2s}
+.mstep.on .idx{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:var(--primary-ink)}
+.mstep .mt{font-family:var(--display);font-weight:600;font-size:13.5px;letter-spacing:-.01em}
+.mstep .mm{font-family:var(--mono);font-size:11px;color:var(--text-3);margin-top:2px}
+.mstep .pill{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--primary)}
+.mdetail{background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius);padding:28px;min-height:340px}
+.mdetail .dtop{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:18px}
+.mdetail h3{font-size:1.35rem}
+.mdetail .chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:12px;font-weight:600;padding:6px 12px;border-radius:100px;border:1px solid var(--border-strong)}
+.chip.pct{color:var(--primary);border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.08)}
+.chip.amt{color:var(--green);border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.07)}
+.mdetail .desc{color:var(--text-2);margin-top:18px}
+.scope{list-style:none;margin-top:16px;display:grid;gap:11px}
+.scope li{display:flex;gap:11px;color:var(--text-2);font-size:.95rem}
+.scope li svg{flex:none;width:19px;height:19px;color:var(--primary);margin-top:2px}
+.cumbar{margin-top:22px;background:var(--bg-2);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.cumbar .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--text-3);margin-bottom:8px}
+.track{height:8px;border-radius:100px;background:var(--surface-3);overflow:hidden}
+.track .fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--primary),var(--primary-2));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+
+/* payment */
+.payg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:8px}
+.paycard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;position:relative;overflow:hidden}
+.paycard::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--primary-2))}
+.paycard .n{font-family:var(--mono);font-size:12px;color:var(--primary)}
+.paycard h4{font-size:1.05rem;margin-top:8px}
+.paycard p{color:var(--text-2);font-size:.9rem;margin-top:8px}
+.note{margin-top:22px;display:flex;gap:12px;background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.22);
+  border-radius:12px;padding:16px 18px;color:var(--text-2);font-size:.92rem}
+.note svg{flex:none;width:20px;height:20px;color:var(--amber);margin-top:1px}
+
+/* tech + features tabs share cardgrid */
+.chips-tech{display:flex;flex-wrap:wrap;gap:10px}
+.tchip{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--border);
+  border-radius:100px;padding:10px 16px;font-size:13.5px;font-weight:500;transition:.2s}
+.tchip:hover{border-color:var(--primary);color:var(--primary)}
+.tchip .d{width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.tech-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.tech-cols .tc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.tech-cols .tc h4{font-size:.85rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-3);font-family:var(--mono);margin-bottom:14px}
+
+/* feature accordion list */
+.flist{display:grid;gap:11px}
+.frow{display:flex;gap:11px;align-items:flex-start;color:var(--text-2);font-size:.95rem}
+.frow svg{flex:none;width:19px;height:19px;color:var(--green);margin-top:2px}
+
+/* why us */
+.whygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.why{display:flex;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.why .ic{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.22)}
+.why .ic svg{width:20px;height:20px;color:var(--primary)}
+.why h4{font-size:1rem}
+.why p{color:var(--text-2);font-size:.88rem;margin-top:5px}
+
+/* deliverables + maintenance */
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px}
+.panel h3{font-size:1.2rem;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.panel h3 svg{width:20px;height:20px;color:var(--primary)}
+.mtable{display:grid;gap:12px}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--border)}
+.mrow:last-child{border-bottom:0}
+.mrow .k{color:var(--text-2);font-size:.93rem}
+.mrow .val{font-family:var(--mono);font-weight:700;color:var(--primary);white-space:nowrap}
+
+/* faq */
+.faq{max-width:820px;margin:0 auto;display:grid;gap:12px}
+.qa{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;transition:.2s}
+.qa.open{border-color:var(--border-strong)}
+.qa .q{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:19px 22px;cursor:pointer;
+  font-family:var(--display);font-weight:600;font-size:1.02rem}
+.qa .q .ch{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-3);transition:.3s}
+.qa.open .q .ch{transform:rotate(45deg);background:var(--primary);color:var(--primary-ink)}
+.qa .a{max-height:0;overflow:hidden;transition:max-height .35s ease;color:var(--text-2)}
+.qa .a p{padding:0 22px 20px;font-size:.95rem}
+
+/* cta band */
+.ctaband{text-align:center;background:linear-gradient(135deg,rgba(56,189,248,.1),rgba(34,211,238,.06));
+  border:1px solid var(--border-strong);border-radius:24px;padding:56px 32px;position:relative;overflow:hidden}
+.ctaband h2{font-size:clamp(1.8rem,4vw,2.6rem)}
+.ctaband p{color:var(--text-2);max-width:560px;margin:16px auto 28px}
+.startgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px;text-align:left}
+.startcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.startcard .n{font-family:var(--mono);color:var(--primary);font-size:12px;font-weight:700}
+.startcard h4{margin-top:8px;font-size:1.05rem}
+.startcard p{color:var(--text-2);font-size:.9rem;margin-top:8px}
+
+footer{border-top:1px solid var(--border);padding:34px 0;color:var(--text-3);font-size:13px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* ---- motion layer ---- */
+section[id]{scroll-margin-top:84px}
+/* hero staggered entrance */
+.herocol>*{animation:heroRise .7s cubic-bezier(.2,.8,.2,1) both}
+.herocol>*:nth-child(1){animation-delay:.05s}
+.herocol>*:nth-child(2){animation-delay:.14s}
+.herocol>*:nth-child(3){animation-delay:.23s}
+.herocol>*:nth-child(4){animation-delay:.32s}
+.herocol>*:nth-child(5){animation-delay:.41s}
+@keyframes heroRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+/* subtle plate float + readout fades */
+.plate{animation:plateFloat 5.5s ease-in-out infinite}
+@keyframes plateFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.plate .num,.readout .ok{transition:opacity .4s ease}
+.flagline{transition:opacity .4s ease,color .3s ease}
+/* press feedback (scale-down) */
+.btn:active,.fstep:active,.mstep:active,.tabbar button:active,.qa .q:active{transform:scale(.97)}
+/* primary button sheen */
+.btn-primary{position:relative;overflow:hidden}
+.btn-primary::after{content:"";position:absolute;top:0;left:-130%;width:55%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);transition:left .65s ease}
+.btn-primary:hover::after{left:140%}
+/* animated nav underline */
+.navlinks a{position:relative}
+.navlinks a::after{content:"";position:absolute;left:13px;right:13px;bottom:3px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--primary),var(--primary-2));transform:scaleX(0);transform-origin:left;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.navlinks a:hover::after,.navlinks a.active::after{transform:scaleX(1)}
+/* feature-card top sweep on hover */
+.fcard{position:relative;overflow:hidden}
+.fcard::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--primary),var(--primary-2));transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.fcard:hover::before{transform:scaleX(1)}
+.fcard .ic{transition:transform .3s ease,background .3s ease}
+.fcard:hover .ic{transform:scale(1.08) rotate(-3deg)}
+/* milestone scope item stagger */
+.scope li{animation:liIn .45s ease both}
+@keyframes liIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+/* flow detail crossfade on change */
+@keyframes swapIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#flowDetail.swap{animation:swapIn .38s cubic-bezier(.2,.8,.2,1)}
+.mstep .idx{transition:transform .25s ease,background .2s ease}
+.mstep.on .idx{transform:scale(1.06)}
+/* eyebrow dot + rec already pulse; add glow breathe to primary chips */
+.chip.pct{animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,0)}50%{box-shadow:0 0 0 4px rgba(56,189,248,.12)}}
+
+@media(max-width:920px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .msplit{grid-template-columns:1fr}
+  .flow{grid-template-columns:repeat(3,1fr)}
+  .twocol{grid-template-columns:1fr}
+  .startgrid{grid-template-columns:1fr}
+  .navlinks{display:none;position:absolute;top:66px;left:0;right:0;flex-direction:column;gap:2px;
+    background:rgba(8,11,18,.97);border-bottom:1px solid var(--border);padding:12px}
+  .navlinks.show{display:flex}
+  .navcta{display:none}
+  .menutoggle{display:grid;place-items:center}
+}
+@media(max-width:560px){ .flow{grid-template-columns:repeat(2,1fr)} section{padding:66px 0} }
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;scroll-behavior:auto!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+  .herocol>*,.scope li,.plate,.plate .num,.readout .ok{opacity:1!important;transform:none!important}
+}
+@media print{ .rv{opacity:1;transform:none} header,#progress{position:static} .qa .a{max-height:none!important} }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header>
+  <div class="wrap"><nav>
+    <a class="brand" href="#top">
+      <span class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#04141D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11v2M9 11v2M12 11v2M15 11v2M18 11v2"/></svg></span>
+      ANPR&nbsp;FLEET
+    </a>
+    <div class="navlinks" id="navlinks">
+      <a href="#overview">Overview</a>
+      <a href="#flow">How it works</a>
+      <a href="#roles">Roles</a>
+      <a href="#features">Features</a>
+      <a href="#stack">Tech</a>
+      <a href="#milestones">Milestones</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a href="#start" class="btn btn-primary navcta">Start Project</a>
+    <button class="menutoggle" id="menutoggle" aria-label="Toggle menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </nav></div>
+</header>
+
+<a id="top"></a>
+<section class="hero"><div class="wrap"><div class="hero-grid">
+  <div class="herocol">
+    <span class="eyebrow"><span class="dot"></span>Project Proposal · Custom ANPR Platform</span>
+    <h1>Turn every dashcam into an <span class="g">intelligent surveillance asset.</span></h1>
+    <p class="lead">A custom, moving-vehicle Automatic Number Plate Recognition system that captures, reads, and logs plates in real time — cross-referencing live sightings against historical records to trigger instant rule-based alerts across a web command center and companion mobile app.</p>
+    <div class="hero-cta">
+      <a href="#milestones" class="btn btn-primary">View the roadmap
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="#pricing" class="btn btn-ghost">See investment</a>
+    </div>
+    <div class="statrow">
+      <div class="stat"><div class="v"><span class="count" data-to="65" data-pre="$" data-suf="K">$0K</span></div><div class="l">Fixed project cost</div></div>
+      <div class="stat"><div class="v">7–8<small> mo</small></div><div class="l">Delivery timeline</div></div>
+      <div class="stat"><div class="v"><span class="count" data-to="8">0</span></div><div class="l">Payment milestones</div></div>
+      <div class="stat"><div class="v"><span class="count" data-to="12" data-suf=" mo">0 mo</span></div><div class="l">Free support</div></div>
+    </div>
+  </div>
+  <div class="scanner rv">
+    <div class="cam"><span>CAM_04 · 4K RTSP</span><span class="rec">REC · LIVE</span></div>
+    <div class="plate">
+      <div class="scanline"></div>
+      <div class="reticle"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+      <div class="top">◆ FLEET ANPR ◆</div>
+      <div class="num" id="rNum">HR·26·9021</div>
+    </div>
+    <div class="readout">
+      <div class="row"><span>CONFIDENCE</span><span class="ok" id="rConf">98.4% ✓</span></div>
+      <div class="row"><span>TIMESTAMP</span><span id="rTime">10:42:07.331</span></div>
+      <div class="row"><span>SIGHTINGS / 24H</span><span id="rSight">3</span></div>
+    </div>
+    <div class="flagline" id="rFlag">⚠ RULE MATCH — plate seen 3× in 24h · alert dispatched</div>
+  </div>
+</div></div></section>
+
+<!-- OVERVIEW -->
+<section id="overview"><div class="wrap">
+  <div class="shead rv">
+    <span class="kick">01 · The Platform</span>
+    <h2>Passive footage becomes active situational awareness</h2>
+    <p>We integrate a high-resolution 4K dashcam with specialised computer vision so a vehicle in motion continuously reads plates, logs metadata to the cloud, and surfaces threats the moment a rule condition is met — all managed from a single command center.</p>
+  </div>
+  <div class="cardgrid">
+    <div class="fcard rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8h.01"/><rect x="2" y="6" width="20" height="12" rx="2"/><path d="m7 15 2-2 3 3 3-3 2 2"/></svg></div><h4>Real-time capture in motion</h4><p>A 4K dashcam streams high-FPS video while driving; the edge layer extracts alphanumeric plate data live, before it consumes user bandwidth.</p></div>
+    <div class="fcard rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4 4 4 0 0 1 2 7 4 4 0 0 1-4 5 4 4 0 0 1-8 0 4 4 0 0 1-4-5 4 4 0 0 1 2-7 4 4 0 0 1 4-4Z"/><path d="M12 6v14"/></svg></div><h4>Edge AI recognition</h4><p>Tailored ANPR / OCR models read plates accurately under shifting light, weather and high-velocity conditions.</p></div>
+    <div class="fcard rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/></svg></div><h4>Rule-based intelligence</h4><p>The cloud cross-references every sighting against historical logs — e.g. "seen X times in Y hours" — and flags matches instantly.</p></div>
+    <div class="fcard rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><h4>Symmetrical alerts</h4><p>A rule breach simultaneously flashes on the admin dashboard and pushes a notification to the field driver for immediate action.</p></div>
+  </div>
+</div></section>
+
+<!-- FLOW -->
+<section id="flow"><div class="wrap">
+  <div class="shead rv">
+    <span class="kick">02 · Core Platform Flow</span>
+    <h2>From lens to alert in six stages</h2>
+    <p>Tap any stage to see how data moves through the system.</p>
+  </div>
+  <div class="flow rv" id="flow">
+    <button class="fstep on" data-i="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg><div class="n">STEP 01</div><div class="t">Video Capture</div></button>
+    <button class="fstep" data-i="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9zM2 10v4M22 10v4M10 2h4M10 22h4"/></svg><div class="n">STEP 02</div><div class="t">Edge AI Processing</div></button>
+    <button class="fstep" data-i="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v8M8 6l4-4 4 4M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><div class="n">STEP 03</div><div class="t">Data Transmission</div></button>
+    <button class="fstep" data-i="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><div class="n">STEP 04</div><div class="t">Rule Matching</div></button>
+    <button class="fstep" data-i="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg><div class="n">STEP 05</div><div class="t">Alert Dispatched</div></button>
+    <button class="fstep" data-i="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 3-3 3 3 5-6"/></svg><div class="n">STEP 06</div><div class="t">Monitoring &amp; Analysis</div></button>
+  </div>
+  <div class="flow-detail rv" id="flowDetail">
+    <div class="badge">01</div>
+    <div><h4 id="fdTitle">Video Capture</h4><p id="fdDesc">The 4K dashcam records and outputs a high-FPS live video feed while the vehicle is driving — the raw signal for everything downstream.</p></div>
+  </div>
+</div></section>
+
+<!-- ROLES -->
+<section id="roles"><div class="wrap">
+  <div class="shead rv">
+    <span class="kick">03 · User Roles</span>
+    <h2>Two roles, one synchronised system</h2>
+    <p>The command center and the field app broadcast the same intelligence to the people who need it, where they need it.</p>
+  </div>
+  <div class="tabbar rv" id="roleTabs">
+    <button class="on" data-r="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Fleet Administrator · Web</button>
+    <button data-r="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>Field Operator · Mobile</button>
+  </div>
+  <div class="tabpane on" data-r="admin"><div class="cardgrid">
+    <div class="fcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="9" height="7" rx="1"/><rect x="13" y="4" width="9" height="7" rx="1"/><rect x="2" y="13" width="9" height="7" rx="1"/><rect x="13" y="13" width="9" height="7" rx="1"/></svg></div><h4>Live fleet monitoring</h4><p>View active 4K RTSP streams from multiple vehicle dashcams simultaneously.</p></div>
+    <div class="fcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div><h4>Centralised plate logs</h4><p>A secure, searchable master database of plate strings, timestamps, camera signatures and screenshots.</p></div>
+    <div class="fcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></div><h4>Custom alert rule builder</h4><p>Define and adjust frequency thresholds like "seen X times over Y hours" through a guided wizard.</p></div>
+    <div class="fcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></div><h4>Incident management</h4><p>Flag, review and archive automated repeat-sighting alerts for security auditing.</p></div>
+    <div class="fcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><h4>User &amp; device management</h4><p>Provision access for mobile operators and configure newly integrated hardware.</p></div>
+    <div class="fcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="6" width="3" height="11"/><rect x="17" y="13" width="3" height="4"/></svg></div><h4>Analytics dashboard</h4><p>Scan volumes, active cameras and critical alerts at a glance.</p></div>
+  </div></div>
+  <div class="tabpane" data-r="field"><div class="cardgrid">
+    <div class="fcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><h4>On-the-go plate history</h4><p>A chronological, localised feed of plates recently scanned by that specific vehicle unit.</p></div>
+    <div class="fcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><h4>Real-time push alerts</h4><p>Instant pop-ups when a flagged plate is detected or a repeat-sighting rule triggers.</p></div>
+    <div class="fcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></div><h4>Camera feed interface</h4><p>Monitor the connected 4K dashcam's live view to ensure positioning and functionality.</p></div>
+    <div class="fcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div><h4>Local data tagging</h4><p>Add manual notes or quick status flags to specific plate captures from the field.</p></div>
+    <div class="fcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M2 8.82a15 15 0 0 1 20 0M12 20h.01"/></svg></div><h4>Hardware status checker</h4><p>Simple paired / unpaired states so the driver always knows the dashcam is connected.</p></div>
+    <div class="fcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10M8 8h4M8 12h8"/></svg></div><h4>Quick-scroll log cards</h4><p>Plate text, time elapsed and thumbnail — optimised for fast scanning on the road.</p></div>
+  </div></div>
+</div></section>
+
+<!-- FEATURES -->
+<section id="features"><div class="wrap">
+  <div class="shead rv">
+    <span class="kick">04 · Feature Set</span>
+    <h2>Everything in the build, by layer</h2>
+    <p>Switch between the platform's five delivery areas.</p>
+  </div>
+  <div class="tabbar rv" id="featTabs">
+    <button class="on" data-f="web">Web Dashboard</button>
+    <button data-f="mobile">Mobile App</button>
+    <button data-f="cloud">Cloud Backend</button>
+    <button data-f="ingest">Data Ingestion</button>
+    <button data-f="integ">Integrations</button>
+  </div>
+  <div class="tabpane on" data-f="web"><div class="panel"><div class="flist">
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Global analytics dashboard highlighting scan volumes, active cameras and critical alerts.</div>
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Advanced global search filter — query by exact plate string, date ranges, or vehicle / camera source.</div>
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Custom rule-builder engine wizard for threat parameters.</div>
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Image-viewer modal with high-definition screenshot verification overlays.</div>
+  </div></div></div>
+  <div class="tabpane" data-f="mobile"><div class="panel"><div class="flist">
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Low-latency push-notification listener module.</div>
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Quick-scroll localised log cards with plate text, time elapsed and thumbnail images.</div>
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Simple hardware connection-status checker (dashcam paired / unpaired states).</div>
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Native iOS &amp; Android builds via React Native.</div>
+  </div></div></div>
+  <div class="tabpane" data-f="cloud"><div class="panel"><div class="flist">
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>High-availability database cluster structured for fast indexing of alphanumeric strings.</div>
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Rule-evaluation microservice running continuous background scans on incoming datasets.</div>
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Secure image-storage buckets for event-driven screenshots.</div>
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>RESTful + WebSocket APIs for seamless syncing across mobile, web and server.</div>
+  </div></div></div>
+  <div class="tabpane" data-f="ingest"><div class="panel"><div class="flist">
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>4K RTSP stream handling — ingestion of continuous high-frame-rate video direct from hardware.</div>
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Custom pipeline to parse, extract and convert heavy frame buffers without latency or bottlenecks.</div>
+  </div></div></div>
+  <div class="tabpane" data-f="integ"><div class="panel"><div class="flist">
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>ANPR AI engine — robust CV / OCR tooling (OpenALPR, Rekor, or a custom-trained framework) for fluctuating conditions.</div>
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Hardware communication interface via standard RTSP video-streaming protocols.</div>
+    <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Notification gateways — Google FCM &amp; Apple APNs for rapid alert dispatch.</div>
+  </div></div></div>
+</div></section>
+
+<!-- TECH STACK -->
+<section id="stack"><div class="wrap">
+  <div class="shead rv">
+    <span class="kick">05 · Technology</span>
+    <h2>A proven, scalable MERN foundation</h2>
+    <p>MongoDB Atlas for flexible cloud data, Node.js powering the API, React delivering a responsive interface, and Amazon S3 for encrypted media storage.</p>
+  </div>
+  <div class="tech-cols rv">
+    <div class="tc"><h4>Frontend</h4><div class="chips-tech">
+      <span class="tchip"><span class="d"></span>React.js</span>
+      <span class="tchip"><span class="d"></span>React Native</span>
+      <span class="tchip"><span class="d"></span>TypeScript</span>
+      <span class="tchip"><span class="d"></span>Redux Toolkit</span>
+      <span class="tchip"><span class="d"></span>React Navigation</span>
+    </div></div>
+    <div class="tc"><h4>Backend &amp; Data</h4><div class="chips-tech">
+      <span class="tchip"><span class="d"></span>Node.js</span>
+      <span class="tchip"><span class="d"></span>Express.js</span>
+      <span class="tchip"><span class="d"></span>MongoDB</span>
+      <span class="tchip"><span class="d"></span>JWT Auth</span>
+    </div></div>
+    <div class="tc"><h4>Hosting &amp; DevOps</h4><div class="chips-tech">
+      <span class="tchip"><span class="d"></span>AWS EC2</span>
+      <span class="tchip"><span class="d"></span>AWS S3</span>
+      <span class="tchip"><span class="d"></span>RTSP</span>
+      <span class="tchip"><span class="d"></span>FCM / APNs</span>
+    </div></div>
+  </div>
+</div></section>
+
+<!-- MILESTONES -->
+<section id="milestones"><div class="wrap">
+  <div class="shead rv">
+    <span class="kick">06 · Delivery Roadmap</span>
+    <h2>Eight milestones, milestone-based billing</h2>
+    <p>Select a phase to see its scope, allocation and cumulative payment released. We deliver the first two milestones before you release payment for them.</p>
+  </div>
+  <div class="msplit">
+    <div class="steplist rv" id="stepList"></div>
+    <div class="mdetail rv" id="mDetail"></div>
+  </div>
+</div></section>
+
+<!-- PRICING -->
+<section id="pricing"><div class="wrap">
+  <div class="shead rv">
+    <span class="kick">07 · Investment &amp; Terms</span>
+    <h2>Transparent, trust-based partnership</h2>
+    <p>A strict milestone-based workflow means you stay fully satisfied with progress before making significant payments — no large upfront costs.</p>
+  </div>
+  <div class="payg rv">
+    <div class="paycard"><div class="n">HEADLINE</div><h4 class="mono">$65,000 USD</h4><p>Fixed custom project cost, delivered across 7–8 months.</p></div>
+    <div class="paycard"><div class="n">KICK-START</div><h4 class="mono">10% deposit</h4><p>A small initial deposit formally starts the project and allocates our resources.</p></div>
+    <div class="paycard"><div class="n">PERFORMANCE-BASED</div><h4 class="mono">Pay per phase</h4><p>Review the first two milestones, then release payment only once satisfied — repeating each cycle.</p></div>
+    <div class="paycard"><div class="n">WARRANTY</div><h4 class="mono">12 months free</h4><p>Post-launch bug fixes, optimisations and stability audits included at no cost.</p></div>
+  </div>
+  <div class="note rv">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    <span><strong>Note for review:</strong> milestone figures below are scaled to the <strong>$65,000</strong> headline cost using the same percentage split from the proposal. Please confirm the final total before this goes to the client, as the source milestone table referenced a different baseline figure.</span>
+  </div>
+
+  <div class="twocol rv" style="margin-top:28px">
+    <div class="panel">
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Deliverables</h3>
+      <div class="mtable">
+        <div class="mrow"><span class="k">Complete UI/UX blueprints — interactive Figma prototypes for all roles</span><span class="val">✓</span></div>
+        <div class="mrow"><span class="k">Custom front-end &amp; back-end codebase (web, mobile, pipelines)</span><span class="val">✓</span></div>
+        <div class="mrow"><span class="k">Comprehensive QA &amp; AI edge-case verification</span><span class="val">✓</span></div>
+        <div class="mrow"><span class="k">Full source-code ownership on final payment</span><span class="val">✓</span></div>
+        <div class="mrow"><span class="k">1 year of free support &amp; maintenance</span><span class="val">✓</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Maintenance &amp; Support</h3>
+      <div class="mtable">
+        <div class="mrow"><span class="k">First 12 months — bug fixes</span><span class="val">FREE</span></div>
+        <div class="mrow"><span class="k">After 12 months — up to 15 hrs / month</span><span class="val">$500/mo</span></div>
+        <div class="mrow"><span class="k">Additional hours</span><span class="val">$30/hr</span></div>
+        <div class="mrow"><span class="k">Change management on request</span><span class="val">✓</span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- WHY US -->
+<section id="why"><div class="wrap">
+  <div class="shead rv">
+    <span class="kick">08 · Why Work With Us</span>
+    <h2>Built for performance, security and future growth</h2>
+  </div>
+  <div class="whygrid">
+    <div class="why rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div><div><h4>Proven MERN &amp; AI expertise</h4><p>A dedicated in-house team of full-stack engineers, AI specialists, UI/UX pros, QA analysts and DevOps.</p></div></div>
+    <div class="why rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 3-3 3 3 5-6"/></svg></div><div><h4>Agile, sprint-based delivery</h4><p>Clearly defined sprints and deliverables with QA and testing baked into every phase.</p></div></div>
+    <div class="why rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div><h4>Scalable &amp; secure architecture</h4><p>Encrypted storage, secure auth, thorough security testing and adherence to privacy regulations.</p></div></div>
+    <div class="why rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-6 0v4M5 9h14l1 12H4L5 9Z"/></svg></div><div><h4>Risk-free post-launch</h4><p>12 months of free bug-fixing support, plus flexible long-term maintenance terms.</p></div></div>
+    <div class="why rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"/></svg></div><div><h4>Documented &amp; standards-driven</h4><p>Modern techniques, latest web standards and well-commented code with complete documentation and training.</p></div></div>
+    <div class="why rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg></div><div><h4>Client-first communication</h4><p>You own every milestone's deliverables as they're completed — Figma files and code alike.</p></div></div>
+  </div>
+</div></section>
+
+<!-- FUTURE -->
+<section id="future"><div class="wrap">
+  <div class="shead rv">
+    <span class="kick">09 · Roadmap · Phase 2+</span>
+    <h2>Room to scale beyond launch</h2>
+  </div>
+  <div class="cardgrid">
+    <div class="fcard rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/></svg></div><h4>Multilingual localisation</h4><p>Expand dashboard and app interfaces to regional profiles — Spanish, German, Dutch and beyond.</p></div>
+    <div class="fcard rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></div><h4>Advanced fleet geofencing</h4><p>Correlate plate data with GPS mapping to pinpoint geographic threat paths across vehicle networks.</p></div>
+    <div class="fcard rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4 4 4 0 0 1 2 7 4 4 0 0 1-4 5 4 4 0 0 1-8 0 4 4 0 0 1-4-5 4 4 0 0 1 2-7 4 4 0 0 1 4-4Z"/></svg></div><h4>Predictive AI modeling</h4><p>Move from rule-based parameters to predictive route analysis for targeted security profiling.</p></div>
+  </div>
+</div></section>
+
+<!-- FAQ -->
+<section id="faq"><div class="wrap">
+  <div class="shead rv" style="margin-left:auto;margin-right:auto;text-align:center">
+    <span class="kick">10 · FAQ</span>
+    <h2>Answers before you sign off</h2>
+  </div>
+  <div class="faq" id="faq">
+    <div class="qa"><div class="q">Will I own the platform and its source code?<span class="ch">+</span></div><div class="a"><p>Absolutely. On completion of every milestone you receive that module's deliverables — whether Figma files or code. On full project completion and final payment, you gain complete ownership of the platform and its source code.</p></div></div>
+    <div class="qa"><div class="q">Do you provide post-launch support and maintenance?<span class="ch">+</span></div><div class="a"><p>Yes. We offer post-launch support to address issues, bugs and updates, keeping your app up to date, secure and performing optimally on the latest devices and operating systems. The first 12 months of bug-fix support are free.</p></div></div>
+    <div class="qa"><div class="q">Can I request changes after development?<span class="ch">+</span></div><div class="a"><p>Yes. Requirements evolve, so we provide change-management procedures. You can request updates at any time; we'll assess the feasibility and impact and advise on the best course of action.</p></div></div>
+    <div class="qa"><div class="q">How do you ensure security of the app and user data?<span class="ch">+</span></div><div class="a"><p>We implement industry-standard practices — secure data storage, encryption and adherence to privacy regulations — and run thorough security testing to identify and address vulnerabilities.</p></div></div>
+  </div>
+</div></section>
+
+<!-- CTA / START -->
+<section id="start"><div class="wrap">
+  <div class="ctaband rv">
+    <h2>Ready to kick off?</h2>
+    <p>A 10% deposit allocates our team and starts the build. Here's what we'll need to hit the ground running.</p>
+    <a href="#top" class="btn btn-primary" style="margin:0 auto">Approve &amp; begin
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></a>
+    <div class="startgrid">
+      <div class="startcard"><div class="n">01 · PLANNING</div><h4>Feasibility &amp; strategy</h4><p>We assess technical feasibility, the best development approach, resourcing and deployment strategy.</p></div>
+      <div class="startcard"><div class="n">02 · DESIGN ASSETS</div><h4>Brand materials</h4><p>Existing logos, colour schemes and visual elements to incorporate into the design.</p></div>
+      <div class="startcard"><div class="n">03 · CONTENT</div><h4>Application content</h4><p>Any text, images or media assets relevant to the application's purpose.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><div class="foot">
+  <span>© ANPR Fleet Intelligence Platform · Project Proposal</span>
+  <span class="mono">MERN · Edge AI · $65K · 7–8 months</span>
+</div></div></footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* progress bar */
+  var prog = document.getElementById('progress');
+  function onScroll(){
+    var h = document.documentElement, sc = h.scrollTop || document.body.scrollTop;
+    var mx = h.scrollHeight - h.clientHeight;
+    prog.style.width = (mx>0 ? (sc/mx*100) : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  /* mobile menu */
+  var mt = document.getElementById('menutoggle'), nl = document.getElementById('navlinks');
+  mt.addEventListener('click', function(){ nl.classList.toggle('show'); });
+  nl.addEventListener('click', function(e){ if(e.target.tagName==='A') nl.classList.remove('show'); });
+
+  /* active nav via IntersectionObserver */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.navlinks a'));
+  var map = {};
+  links.forEach(function(a){ var id=a.getAttribute('href').slice(1); var s=document.getElementById(id); if(s) map[id]=a; });
+  var secObs = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        links.forEach(function(l){l.classList.remove('active');});
+        var a = map[en.target.id]; if(a) a.classList.add('active');
+      }
+    });
+  }, {rootMargin:'-45% 0px -50% 0px'});
+  Object.keys(map).forEach(function(id){ secObs.observe(document.getElementById(id)); });
+
+  /* reveal (with sibling stagger) */
+  var rvs = document.querySelectorAll('.rv');
+  if(reduce){ rvs.forEach(function(el){el.classList.add('in');}); }
+  else{
+    var seen = new Map();
+    rvs.forEach(function(el){
+      var p = el.parentNode, idx = seen.get(p) || 0; seen.set(p, idx+1);
+      el.style.transitionDelay = Math.min(idx*75, 340) + 'ms';
+    });
+    var rObs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); rObs.unobserve(en.target);} });
+    }, {threshold:.12});
+    rvs.forEach(function(el){ rObs.observe(el); });
+  }
+
+  /* count-up stats */
+  var counters = document.querySelectorAll('.count');
+  function setFinal(c){ c.textContent = (c.dataset.pre||'') + c.dataset.to + (c.dataset.suf||''); }
+  function countUp(c){
+    var to=+c.dataset.to, pre=c.dataset.pre||'', suf=c.dataset.suf||'', dur=1150, st=performance.now();
+    function step(now){
+      var p=Math.min((now-st)/dur,1), e=1-Math.pow(1-p,3);
+      c.textContent = pre + Math.round(e*to) + suf;
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if(reduce){ counters.forEach(setFinal); }
+  else{
+    var cObs = new IntersectionObserver(function(es){
+      es.forEach(function(en){ if(en.isIntersecting){ countUp(en.target); cObs.unobserve(en.target);} });
+    }, {threshold:.5});
+    counters.forEach(function(c){ cObs.observe(c); });
+  }
+
+  /* live scanner: ticking timestamp + cycling plates */
+  if(!reduce){
+    var rTime=document.getElementById('rTime');
+    if(rTime){
+      var pad=function(n){return String(n).padStart(2,'0');};
+      setInterval(function(){
+        var d=new Date();
+        rTime.textContent = pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+'.'+String(d.getMilliseconds()).padStart(3,'0');
+      }, 90);
+    }
+    var rNum=document.getElementById('rNum'), rConf=document.getElementById('rConf'),
+        rSight=document.getElementById('rSight'), rFlag=document.getElementById('rFlag');
+    if(rNum){
+      var plates=[['HR·26·9021','98.4','3'],['DL·8C·4471','96.1','1'],['MH·12·7788','99.0','5'],['PB·10·3021','97.3','2'],['KA·05·6642','97.9','4']];
+      var pi=0;
+      setInterval(function(){
+        pi=(pi+1)%plates.length; var p=plates[pi];
+        rNum.style.opacity=0; rConf.style.opacity=0; rFlag.style.opacity=.35;
+        setTimeout(function(){
+          rNum.textContent=p[0]; rConf.textContent=p[1]+'% ✓'; rSight.textContent=p[2];
+          rFlag.textContent='⚠ RULE MATCH — plate seen '+p[2]+'× in 24h · alert dispatched';
+          rNum.style.opacity=1; rConf.style.opacity=1; rFlag.style.opacity=1;
+        }, 380);
+      }, 3800);
+    }
+  }
+
+  /* FLOW */
+  var flowData = [
+    ['Video Capture','The 4K dashcam records and outputs a high-FPS live video feed while the vehicle is driving — the raw signal for everything downstream.'],
+    ['Edge AI Processing','The edge device or mobile app processes the live feed in real time, using ANPR AI models to extract alphanumeric plate data.'],
+    ['Data Transmission','Extracted plate data plus matching screenshots, timestamps and camera source IDs are securely transmitted to the cloud backend.'],
+    ['Rule Matching','The cloud cross-references incoming plates against historical logs using predefined rules — e.g. a plate sighted 3× within 24 hours.'],
+    ['Alert Dispatched','If a rule condition is satisfied, the system instantly flags the web dashboard and pushes a notification to the mobile app.'],
+    ['Monitoring & Analysis','Administrators and operators track live feeds, audit historical logs and analyse triggered threat alerts through the platform UI.']
+  ];
+  var fsteps = document.querySelectorAll('#flow .fstep');
+  var flowDetail=document.getElementById('flowDetail');
+  var fdTitle=document.getElementById('fdTitle'), fdDesc=document.getElementById('fdDesc'), fdBadge=document.querySelector('#flowDetail .badge');
+  fsteps.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      fsteps.forEach(function(b){b.classList.remove('on');}); btn.classList.add('on');
+      var i=+btn.getAttribute('data-i');
+      fdTitle.textContent=flowData[i][0]; fdDesc.textContent=flowData[i][1];
+      fdBadge.textContent='0'+(i+1);
+      if(!reduce){ flowDetail.classList.remove('swap'); void flowDetail.offsetWidth; flowDetail.classList.add('swap'); }
+    });
+  });
+
+  /* generic tabs (roles + features) */
+  function wireTabs(barId, attr){
+    var bar=document.getElementById(barId); if(!bar) return;
+    var btns=bar.querySelectorAll('button');
+    var panes=document.querySelectorAll('.tabpane['+attr+']');
+    btns.forEach(function(b){
+      b.addEventListener('click', function(){
+        var v=b.getAttribute(attr);
+        btns.forEach(function(x){x.classList.remove('on');}); b.classList.add('on');
+        panes.forEach(function(p){ p.classList.toggle('on', p.getAttribute(attr)===v); });
+      });
+    });
+  }
+  wireTabs('roleTabs','data-r');
+  wireTabs('featTabs','data-f');
+
+  /* MILESTONES */
+  var TOTAL = 65000;
+  var ms = [
+    {t:'Technical Planning & Architecture', pct:10, desc:'Laying the structural foundation to handle high-frame-rate video data without latency.',
+     scope:['Blueprint the ingestion pipeline logic for continuous heavy 4K RTSP stream buffers.','Design a high-availability DB cluster schema optimised for fast alphanumeric indexing.','Formalise data-transfer protocols between edge, cloud backend and client apps.']},
+    {t:'High-Fidelity UI/UX Design', pct:10, desc:'Complete visual identity and interactive flows for your validation before any code is written.',
+     scope:['Web: analytics views, advanced search, rule-builder wizard and screenshot-verification modals.','Mobile: quick-scroll data logs, low-latency alert cards and hardware status checker.','Clickable Figma prototypes covering both Admin and Field Driver roles.']},
+    {t:'Frontend & Mobile UI Development', pct:15, desc:'Turning approved designs into responsive, clean, custom-coded interfaces.',
+     scope:['Engineer the Fleet Administrator web application on scalable frameworks.','Build cross-platform mobile UIs for iOS and Android.','Implement local state management for quick-scroll cards and real-time rendering.']},
+    {t:'Cloud Backend & Data Pipeline Engineering', pct:15, desc:'Building the engine to manage heavy workloads and coordinate data securely.',
+     scope:['Develop cloud backend architecture and secure image-storage buckets.','Build the high-throughput ingestion pipeline with no server bottlenecks.','Create secure REST + WebSocket endpoints for cross-platform syncing.']},
+    {t:'Core System & Hardware Integrations', pct:15, desc:'Connecting the software layers to physical hardware and intelligence frameworks.',
+     scope:['Integrate the ANPR AI engine for accurate reads under shifting light and speed.','Establish direct hardware comms with the 4K dashcam firmware via RTSP.','Integrate low-latency push gateways (Google FCM & Apple APNs).']},
+    {t:'MVP Beta Release & Rule Engine Deployment', pct:15, desc:'Bringing the core functional system alive in a closed environment.',
+     scope:['Deploy the rule-evaluation microservice running continuous background scans.','Connect symmetrical broadcasts — dashboard flag + driver push fire together.','Release the functional MVP Beta to staging for controlled field testing.']},
+    {t:'Feature-Complete Final Build', pct:10, desc:'Polishing all features into a unified, fluid ecosystem.',
+     scope:['Integrate local data tagging and advanced user/device permission management.','Refine UIs from Beta feedback — scroll speed and dashboard density.','Finalise the full end-to-end custom production codebase.']},
+    {t:'Edge-Case QA Testing & Live Deployment', pct:10, desc:'Ensuring commercial-grade stability before going live.',
+     scope:['Rigorous QA to verify the AI against extreme weather, low light and high velocity.','Set up the live production environment; deploy dashboard, APIs and app stores.','Clean source-code handover and activation of 1 year free support.']}
+  ];
+  var stepList=document.getElementById('stepList'), mDetail=document.getElementById('mDetail');
+  var cum=0, cumArr=ms.map(function(m){ cum+=m.pct; return cum; });
+  function money(n){ return '$'+n.toLocaleString('en-US'); }
+  ms.forEach(function(m,i){
+    var amt = Math.round(TOTAL*m.pct/100);
+    var b=document.createElement('button');
+    b.className='mstep'+(i===0?' on':''); b.setAttribute('data-i',i);
+    b.innerHTML='<span class="idx">'+(i+1)+'</span><span><span class="mt">'+m.t+'</span><span class="mm">'+money(amt)+'</span></span><span class="pill">'+m.pct+'%</span>';
+    b.addEventListener('click', function(){ select(i); });
+    stepList.appendChild(b);
+  });
+  function select(i){
+    document.querySelectorAll('.mstep').forEach(function(s,j){ s.classList.toggle('on', j===i); });
+    var m=ms[i], amt=Math.round(TOTAL*m.pct/100), cumPct=cumArr[i], cumAmt=Math.round(TOTAL*cumPct/100);
+    var sc=m.scope.map(function(s,k){ return '<li style="animation-delay:'+(k*70+60)+'ms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'+s+'</li>'; }).join('');
+    mDetail.innerHTML =
+      '<div class="dtop"><h3>'+(i+1)+'. '+m.t+'</h3>'+
+      '<div class="chips"><span class="chip pct">'+m.pct+'% allocation</span><span class="chip amt">'+money(amt)+'</span></div></div>'+
+      '<p class="desc">'+m.desc+'</p><ul class="scope">'+sc+'</ul>'+
+      '<div class="cumbar"><div class="lab"><span>CUMULATIVE PAYMENT RELEASED</span><span id="cumTxt">'+money(cumAmt)+' · '+cumPct+'%</span></div>'+
+      '<div class="track"><div class="fill" style="width:'+(reduce?cumPct+'%':'0')+'"></div></div></div>';
+    if(!reduce){
+      requestAnimationFrame(function(){ var f=mDetail.querySelector('.fill'); if(f) f.style.width=cumPct+'%'; });
+      var cumTxt=document.getElementById('cumTxt'), st=performance.now(), dur=550;
+      (function tick(now){
+        var p=Math.min((now-st)/dur,1), e=1-Math.pow(1-p,3);
+        cumTxt.textContent=money(Math.round(e*cumAmt))+' · '+Math.round(e*cumPct)+'%';
+        if(p<1) requestAnimationFrame(tick);
+      })(st);
+    }
+  }
+  select(0);
+
+  /* FAQ */
+  document.querySelectorAll('#faq .qa').forEach(function(qa){
+    var q=qa.querySelector('.q'), a=qa.querySelector('.a');
+    q.addEventListener('click', function(){
+      var open=qa.classList.contains('open');
+      document.querySelectorAll('#faq .qa').forEach(function(o){ o.classList.remove('open'); o.querySelector('.a').style.maxHeight=null; });
+      if(!open){ qa.classList.add('open'); a.style.maxHeight=a.scrollHeight+'px'; }
+    });
+  });
+})();
+</script>
+</body>
+</html>
